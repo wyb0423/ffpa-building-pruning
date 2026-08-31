@@ -31,7 +31,7 @@ Victoria 3 → Tech & Res（可选）→ 本 Mod → Tech & Res Compatibility（
 
 ## 存档兼容
 
-本 Mod 保留 Personal Preferences Adapter 旧版本使用的 JE、按钮、通知、effect 和变量 ID。旧存档启用本 Mod 后会继续读取玩家开关和 AI 初始化状态；月度 ensure 只补缺失内容，不重置设置。
+本 Mod 保留旧版 Personal Preferences Adapter（现 `FFPA — Firefall Flavor Pack`）使用的 JE、按钮、通知、effect 和变量 ID。旧存档启用本 Mod 后会继续读取玩家开关和 AI 初始化状态；月度 ensure 只补缺失内容，不重置设置。
 
 详细来源、规则、覆盖清单和保护性排除见 `BUILDING_PRUNING_PORT.md`。
 # ffpa-building-pruning
