@@ -1,0 +1,20 @@
+# Keep the player journal available and initialize AI defaults on new campaigns
+# and existing saves. This effect is intentionally idempotent.
+ffpa_ensure_building_pruning = {
+	if = {
+		limit = {
+			is_player = yes
+			NOT = { has_journal_entry = je_ffpa_building_pruning }
+		}
+		add_journal_entry = { type = je_ffpa_building_pruning }
+	}
+	if = {
+		limit = {
+			is_player = no
+			NOT = { has_variable = ffpa_ai_building_pruning_initialized }
+		}
+		set_variable = ffpa_private_building_pruning_active
+		set_variable = ffpa_government_building_pruning_active
+		set_variable = ffpa_ai_building_pruning_initialized
+	}
+}

@@ -1,0 +1,11 @@
+﻿l_simp_chinese:
+ je_ffpa_building_pruning: "低人力亏损建筑清理"
+ je_ffpa_building_pruning_reason: "分别控制多数私有和多数公有经济建筑的半年清理。玩家启用开关时会立即扫描一次；之后仅在和平时期每半年扫描。AI 国家默认同时启用两类清理。满足以下全部条件的建筑会被整栋拆除（全部等级）：雇佣率严格低于#v 20%#!、周利润不高于#n 0#!且未接受补贴。招聘失败与施工状态不参与判定。铁路、港口、城市中心、贸易中心、所有权建筑、政府/军事建筑、纪念碑、生计建筑和关键本地基础设施不会被清理。"
+ ffpa_toggle_private_building_pruning_button: "清理多数私有建筑"
+ ffpa_toggle_private_building_pruning_button_desc: "启用或停用多数私有经济建筑的半年清理。\n\n#warning 启用时会立即扫描，并会整栋拆除满足条件的建筑，而不是只降低一级。#!\n\n补贴可保护特定建筑。战争期间无法切换，也不会执行半年清理。"
+ ffpa_toggle_government_building_pruning_button: "清理多数公有建筑"
+ ffpa_toggle_government_building_pruning_button_desc: "启用或停用多数公有经济建筑的半年清理。\n\n#warning 启用时会立即扫描，并会整栋拆除满足条件的建筑，而不是只降低一级。#!\n\n补贴可保护特定建筑。战争期间无法切换，也不会执行半年清理。"
+ notification_ffpa_private_buildings_pruned_notification_name: "已清理低人力私有建筑"
+ notification_ffpa_private_buildings_pruned_notification_desc: "已拆除至少一栋多数私有、雇佣率低于#v 20%#!、无盈利且未补贴的经济建筑。"
+ notification_ffpa_government_buildings_pruned_notification_name: "已清理低人力公有建筑"
+ notification_ffpa_government_buildings_pruned_notification_desc: "已拆除至少一栋多数公有、雇佣率低于#v 20%#!、无盈利且未补贴的经济建筑。"

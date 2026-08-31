@@ -1,0 +1,54 @@
+# Initialize the player journal and AI defaults on new campaigns.
+on_game_started_after_lobby = {
+	on_actions = {
+		ffpa_initialize_building_pruning
+	}
+}
+
+ffpa_initialize_building_pruning = {
+	effect = {
+		every_country = {
+			ffpa_ensure_building_pruning = yes
+		}
+	}
+}
+
+# Repair existing saves without resetting persistent player settings.
+on_monthly_pulse_country = {
+	on_actions = {
+		ffpa_monthly_ensure_building_pruning
+	}
+}
+
+ffpa_monthly_ensure_building_pruning = {
+	effect = {
+		ffpa_ensure_building_pruning = yes
+	}
+}
+
+# Native country pulse runs exactly twice per year and avoids a monthly timer
+# check on every AI country.
+on_half_yearly_pulse_country = {
+	on_actions = {
+		ffpa_half_yearly_building_pruning
+	}
+}
+
+ffpa_half_yearly_building_pruning = {
+	effect = {
+		if = {
+			limit = {
+				is_at_war = no
+				has_variable = ffpa_private_building_pruning_active
+			}
+			ffpa_prune_private_buildings = yes
+		}
+		if = {
+			limit = {
+				is_at_war = no
+				has_variable = ffpa_government_building_pruning_active
+			}
+			ffpa_prune_government_buildings = yes
+		}
+	}
+}

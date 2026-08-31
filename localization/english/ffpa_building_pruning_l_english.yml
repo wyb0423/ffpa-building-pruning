@@ -1,0 +1,11 @@
+﻿l_english:
+ je_ffpa_building_pruning: "Low-Workforce Building Cleanup"
+ je_ffpa_building_pruning_reason: "Separately controls half-yearly cleanup of majority-private and majority-government economic buildings. Enabling a player switch runs one immediate scan; later scans run every six months and only while at peace. AI countries enable both cleanup categories by default. A building is removed in full (all levels) only when all conditions apply: strictly below #v 20%#! occupancy, non-positive weekly profit, and no subsidies. Failed hiring and construction status are not considered. Railways, ports, urban and trade centers, ownership buildings, government and military buildings, monuments, subsistence buildings, and critical local infrastructure are protected."
+ ffpa_toggle_private_building_pruning_button: "Clean Up Majority-Private Buildings"
+ ffpa_toggle_private_building_pruning_button_desc: "Enable or disable half-yearly cleanup of majority-private economic buildings.\n\n#warning Enabling immediately scans the country and removes each qualifying building in full, rather than downsizing it by one level.#!\n\nSubsidies protect a building. The switch cannot be changed, and half-yearly cleanup does not run, while at war."
+ ffpa_toggle_government_building_pruning_button: "Clean Up Majority-Government Buildings"
+ ffpa_toggle_government_building_pruning_button_desc: "Enable or disable half-yearly cleanup of majority-government economic buildings.\n\n#warning Enabling immediately scans the country and removes each qualifying building in full, rather than downsizing it by one level.#!\n\nSubsidies protect a building. The switch cannot be changed, and half-yearly cleanup does not run, while at war."
+ notification_ffpa_private_buildings_pruned_notification_name: "Low-Workforce Private Buildings Removed"
+ notification_ffpa_private_buildings_pruned_notification_desc: "At least one majority-private economic building with below #v 20%#! occupancy, no profit, and no subsidies was removed."
+ notification_ffpa_government_buildings_pruned_notification_name: "Low-Workforce Government Buildings Removed"
+ notification_ffpa_government_buildings_pruned_notification_desc: "At least one majority-government economic building with below #v 20%#! occupancy, no profit, and no subsidies was removed."
