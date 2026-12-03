@@ -2,7 +2,7 @@
   "name": "FFPA — Low-Workforce Building Pruning",
   "id": "com.wyb.ffpa-building-pruning",
   "version": "1.0.0",
-  "supported_game_version": "1.13.*",
+  "supported_game_version": "1.15.*",
   "short_description": "Dependency-free cleanup controls for severely understaffed, unprofitable vanilla economic buildings.",
   "tags": [
     "Gameplay",

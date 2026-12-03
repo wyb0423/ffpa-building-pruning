@@ -5,7 +5,7 @@
 本文件适用于本 Mod 根目录及全部子目录。该 Mod 是无依赖的原版建筑清理主包：
 
 - Mod ID：`com.wyb.ffpa-building-pruning`
-- Victoria 3：`1.13.*`
+- Victoria 3：`1.15.*`
 - 依赖：无
 - 可选扩展：`com.wyb.ffpa-building-pruning-techres`
 
@@ -74,7 +74,7 @@ ensure effect 必须幂等。玩家开关默认关闭，AI 默认启用。旧存
 ## 7. 验证
 
 - metadata 可解析且 relationships 为空；
-- 44 个建筑 ID 全部存在于原版 1.13；
+- 44 个建筑 ID 全部存在于原版 1.15；
 - 私有/公有清单各 44 个、集合一致、无重复；
 - 主包没有 Tech & Res 建筑 ID；
 - 两个 optional effect 在无兼容包时为安全 no-op；
