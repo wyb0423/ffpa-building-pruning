@@ -1,14 +1,14 @@
 # FFPA — Low-Workforce Building Pruning
 
-无依赖的 Victoria 3 低人力亏损建筑清理 Mod。玩家可以分别控制多数私有和多数公有经济建筑；AI 国家默认启用两类清理。
+适用于 Victoria 3 1.15 的独立建筑清理 Mod。玩家分别控制多数私有和多数公有建筑，AI 国家默认启用两类清理。
 
 ## 运行规则
 
-- 玩家两个开关默认关闭，启用时立即扫描一次。
+- 玩家两个开关默认关闭，启用时立即扫描一次。战争期间不能切换。
 - 此后仅在和平时期每半年扫描。
-- 建筑必须同时满足：等级大于 0、雇佣率严格低于 20%、周利润不高于 0、未接受补贴。
+- 仅清理等级大于 0、雇佣率严格低于 20%、周利润不高于 0 且未接受补贴的建筑。招聘失败和施工状态不参与判定。
 - 私有扫描要求私有所有权比例大于 50%，公有扫描要求不高于 50%。
-- 命中后使用 `remove_building`，删除该州中该类型建筑的全部等级，不是降低一级。
+- 命中后使用 `remove_building` 删除该州中该类型建筑的全部等级。
 - 只有本轮实际删除过建筑才发送通知。
 
 铁路、港口、城市中心、贸易中心、所有权建筑、政府与军事建筑、纪念碑、生计建筑及关键本地基础设施不在清理范围内。
@@ -40,10 +40,16 @@ Victoria 3 → Tech & Res（可选）→ 本 Mod → Tech & Res Compatibility（
 | 同一类型位于两个州，只有一州符合条件 | 只移除符合条件的那一州 |
 | 刚清理完，同类型仍为空 | 下一轮不会再次移除，也不会沿用上次通知 |
 
-载入旧档后，确认玩家开关保留、本国日志没有重复。再用和平时期的半年扫描复查，区分手动触发与定期调度。
+以新局开始，同一版另存重读。确认玩家设置保留、日志没有重复。用和平时期的半年扫描复查，区分按钮立即触发与定期调度。
 
-## 存档兼容
+## 离线验证
 
-本 Mod 保留旧版 Personal Preferences Adapter（现 `FFPA — Firefall Flavor Pack`）使用的 JE、按钮、通知、effect 和变量 ID。旧存档启用本 Mod 后会继续读取玩家开关和 AI 初始化状态；月度 ensure 只补缺失内容，不重置设置。
+启动和每月刷新只补齐玩家日志或初始化 AI 设置。下列命令依次检查独立主包、主包加 Tech & Res 扩展和实际播放集。在主包根目录运行。`GAME` 指向游戏数据目录，`TECHRES` 和 `EXT` 指向两个对应的 Mod 根目录，`LOAD` 指向启用这两个包的 `content_load.json`。
 
-详细来源、规则、覆盖清单和保护性排除见 `BUILDING_PRUNING_PORT.md`。
+```sh
+python3 tests/check_pruning.py --game-root "$GAME"
+python3 tests/check_pruning.py --game-root "$GAME" --techres-root "$TECHRES" --extension-root "$EXT"
+python3 tests/check_pruning.py --game-root "$GAME" --load-order "$LOAD" --extension-root "$EXT"
+```
+
+清单来源和保护范围见[建筑清理移植记录](BUILDING_PRUNING_PORT.md)。

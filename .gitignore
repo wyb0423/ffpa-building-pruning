@@ -21,6 +21,9 @@ logs/
 .tmp/
 tmp/
 
+__pycache__/
+*.pyc
+
 # Local-only environment/parameter overrides
 .env
 .env.*
