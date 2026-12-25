@@ -75,35 +75,45 @@ def definitions(root):
 
 
 def coverage(data, extension=False):
-    lists = []
+    if extension:
+        helper = "ffpa_prune_techres_optional_buildings"
+        ids = re.findall(r"ffpa_prune_building_type = \{ BUILDING = (building_[\w-]+) OWNER = \$OWNER\$ \}", data[helper])
+        assert len(ids) == len(set(ids)) == 28, (helper, ids)
+        calls = " ".join(f"ffpa_prune_building_type = {{ BUILDING = {key} OWNER = $OWNER$ }}" for key in ids)
+        assert data[helper] == calls, helper
+        for owner in OWNERS:
+            name = f"REPLACE:ffpa_prune_{owner}_optional_buildings"
+            assert data[name] == f"{helper} = {{ OWNER = {owner} }}", name
+        return set(ids)
+
+    assert data["ffpa_prune_building_type"] == (
+        "every_scope_state = { if = { limit = { any_scope_building = { is_building_type = $BUILDING$ "
+        "ffpa_is_prunable_$OWNER$_building = yes } } ROOT = { set_variable = ffpa_$OWNER$_building_pruned_this_run } "
+        "remove_building = $BUILDING$ } }"
+    )
+    helper = "ffpa_prune_vanilla_buildings"
+    ids = re.findall(r"ffpa_prune_building_type = \{ BUILDING = (building_[\w-]+) OWNER = \$OWNER\$ \}", data[helper])
+    assert len(ids) == len(set(ids)) == 44, (helper, ids)
+    calls = " ".join(f"ffpa_prune_building_type = {{ BUILDING = {key} OWNER = $OWNER$ }}" for key in ids)
+    assert data[helper] == calls, helper
     for owner in OWNERS:
         prefix = "ffpa_prune_" + owner
-        name = "REPLACE:" + prefix + "_optional_buildings" if extension else prefix + "_buildings"
-        ids = re.findall(prefix + r"_building_type = \{ BUILDING = (building_[\w-]+) \}", data[name])
-        assert len(ids) == len(set(ids)) == (28 if extension else 44), (name, ids)
-        calls = " ".join(f"{prefix}_building_type = {{ BUILDING = {key} }}" for key in ids)
-        if extension:
-            assert data[name] == calls, name
-        else:
-            flag = f"ffpa_{owner}_building_pruned_this_run"
-            notification = f"ffpa_{owner}_buildings_pruned_notification"
-            assert data[name] == (
-                f"remove_variable = {flag} {calls} {prefix}_optional_buildings = yes "
-                f"if = {{ limit = {{ has_variable = {flag} }} post_notification = {notification} "
-                f"remove_variable = {flag} }}"
-            ), name
-            assert "notification_type = toast" in data[notification]
-            assert data[prefix + "_optional_buildings"] == (
-                f"if = {{ limit = {{ always = no }} set_variable = {flag} }}"
-            )
-            assert data[prefix + "_building_type"] == (
-                "every_scope_state = { if = { limit = { any_scope_building = { is_building_type = $BUILDING$ "
-                f"ffpa_is_prunable_{owner}_building = yes }} }} ROOT = {{ set_variable = {flag} }} "
-                "remove_building = $BUILDING$ } }"
-            )
-        lists.append(ids)
-    assert lists[0] == lists[1], "private and government building order differs"
-    return set(lists[0])
+        name = prefix + "_buildings"
+        flag = f"ffpa_{owner}_building_pruned_this_run"
+        notification = f"ffpa_{owner}_buildings_pruned_notification"
+        assert data[prefix + "_building_type"] == (
+            f"ffpa_prune_building_type = {{ BUILDING = $BUILDING$ OWNER = {owner} }}"
+        ), prefix
+        assert data[name] == (
+            f"remove_variable = {flag} {helper} = {{ OWNER = {owner} }} {prefix}_optional_buildings = yes "
+            f"if = {{ limit = {{ has_variable = {flag} }} post_notification = {notification} "
+            f"remove_variable = {flag} }}"
+        ), name
+        assert "notification_type = toast" in data[notification]
+        assert data[prefix + "_optional_buildings"] == (
+            f"if = {{ limit = {{ always = no }} set_variable = {flag} }}"
+        )
+    return set(ids)
 
 
 def check_controls(data):
@@ -161,7 +171,9 @@ def check(roots, extension):
         }
         assert any(meta(root)["id"] == "tech.res" for root in roots[1:roots.index(extension)]), "missing Tech & Res"
         extra = definitions(extension)
-        assert set(extra) == {"REPLACE:" + name for name in HOOKS}, "extension must only replace both hooks"
+        assert set(extra) == {"ffpa_prune_techres_optional_buildings", *("REPLACE:" + name for name in HOOKS)}, (
+            "extension must only define its shared helper and replace both hooks"
+        )
         added = coverage(extra, extension=True)
         assert not ids & added, ids & added
         ids.update(added)
