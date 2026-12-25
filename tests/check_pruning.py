@@ -7,6 +7,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[1]
 OWNERS = ("private", "government")
 HOOKS = {f"ffpa_prune_{owner}_optional_buildings" for owner in OWNERS}
+EXTENSION_LIST = "ffpa_prune_techres_optional_buildings"
 TOKEN = re.compile(r'#[^\n]*|"(?:\\.|[^"\\])*"|[<>!]?=|[{}]|[^\s{}=#"<>!]+|[<>!]|"')
 
 
@@ -76,15 +77,20 @@ def definitions(root):
 
 def coverage(data, extension=False):
     if extension:
-        helper = "ffpa_prune_techres_optional_buildings"
-        ids = re.findall(r"ffpa_prune_building_type = \{ BUILDING = (building_[\w-]+) OWNER = \$OWNER\$ \}", data[helper])
-        assert len(ids) == len(set(ids)) == 28, (helper, ids)
-        calls = " ".join(f"ffpa_prune_building_type = {{ BUILDING = {key} OWNER = $OWNER$ }}" for key in ids)
-        assert data[helper] == calls, helper
+        # Older 1.* releases only expose the owner-specific BUILDING effects.
+        # Resolve both hooks and reject a call to the newer base's internal helper.
+        passes = []
         for owner in OWNERS:
             name = f"REPLACE:ffpa_prune_{owner}_optional_buildings"
-            assert data[name] == f"{helper} = {{ OWNER = {owner} }}", name
-        return set(ids)
+            assert data[name] == f"{EXTENSION_LIST} = {{ OWNER = {owner} }}", name
+            calls = data[EXTENSION_LIST].replace("$OWNER$", owner)
+            target = f"ffpa_prune_{owner}_building_type"
+            ids = re.findall(target + r" = \{ BUILDING = (building_[\w-]+) \}", calls)
+            assert len(ids) == len(set(ids)) == 28, (name, target, ids)
+            assert calls == " ".join(f"{target} = {{ BUILDING = {key} }}" for key in ids), name
+            passes.append(ids)
+        assert passes[0] == passes[1], "extension passes have different building order"
+        return set(passes[0])
 
     assert data["ffpa_prune_building_type"] == (
         "every_scope_state = { if = { limit = { any_scope_building = { is_building_type = $BUILDING$ "
@@ -161,7 +167,8 @@ def check(roots, extension):
     ids = coverage(base)
     vanilla = buildings(roots[:1])
     assert ids <= vanilla, f"missing vanilla buildings: {sorted(ids - vanilla)}"
-    expected = {name: [(roots.index(BASE), name)] for name in HOOKS}
+    targets = {f"ffpa_prune_{owner}_building_type" for owner in OWNERS}
+    expected = {name: [(roots.index(BASE), name)] for name in HOOKS | targets | {"ffpa_prune_building_type"}}
     if extension:
         assert extension in roots, "missing extension in load order"
         assert roots.index(BASE) < roots.index(extension), "the extension must follow the base"
@@ -171,20 +178,21 @@ def check(roots, extension):
         }
         assert any(meta(root)["id"] == "tech.res" for root in roots[1:roots.index(extension)]), "missing Tech & Res"
         extra = definitions(extension)
-        assert set(extra) == {"ffpa_prune_techres_optional_buildings", *("REPLACE:" + name for name in HOOKS)}, (
+        assert set(extra) == {EXTENSION_LIST, *("REPLACE:" + name for name in HOOKS)}, (
             "extension must only define its shared helper and replace both hooks"
         )
         added = coverage(extra, extension=True)
         assert not ids & added, ids & added
         ids.update(added)
+        expected[EXTENSION_LIST] = [(roots.index(extension), EXTENSION_LIST)]
         for name in HOOKS:
             expected[name].append((roots.index(extension), "REPLACE:" + name))
-    actual = {name: [] for name in HOOKS}
+    actual = {name: [] for name in expected}
     for i, path in effective(roots, "common/scripted_effects"):
-        if "_optional_buildings" in read(path):
+        if "ffpa_prune_" in read(path):
             for raw, _ in blocks(path, allow_scalars=True):
                 name = raw.split(":")[-1]
-                if name in HOOKS:
+                if name in expected:
                     actual[name].append((i, raw))
     assert actual == expected, (actual, expected)
     missing = ids - buildings(roots)
