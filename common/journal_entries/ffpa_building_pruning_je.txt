@@ -1,4 +1,5 @@
 je_ffpa_building_pruning = {
+	activation_description = { always = yes }
 	icon = "gfx/interface/icons/ffbp_icons/ffbp_icon_building_pruning.dds"
 	group = je_group_internal_affairs
 
